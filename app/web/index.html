@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111717">
+  <title>HelpDesk — заявки в поддержку</title>
+  <link rel="icon" href="/assets/favicon.png">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js" type="module"></script>
+</head>
+<body>
+  <main class="auth" id="auth-view" hidden>
+    <aside class="auth-art">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>HelpDesk</div>
+      <div class="auth-art-copy">
+        <h1>Поддержка<br>в одном месте</h1>
+        <p>Создавайте заявки, следите за их статусом и получайте уведомления.</p>
+      </div>
+      <div class="art-pattern" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </aside>
+    <section class="auth-content" aria-labelledby="auth-title">
+      <div class="auth-inner">
+        <div class="brand mobile-brand"><span class="brand-mark" aria-hidden="true"></span>HelpDesk</div>
+        <h2 id="auth-title">Вход в HelpDesk</h2>
+        <p id="auth-subtitle" class="muted">Войдите, чтобы просматривать свои заявки.</p>
+        <form id="auth-form">
+          <label id="name-field" hidden>Имя<input name="name" autocomplete="name" minlength="2" maxlength="80"></label>
+          <label>Email<input name="email" type="email" autocomplete="username" maxlength="254" required placeholder="you@example.com"></label>
+          <label>Пароль<input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+          <p class="form-error" id="auth-error" role="alert" hidden></p>
+          <button type="submit" class="primary" id="auth-submit">Войти</button>
+        </form>
+        <p class="auth-switch"><span id="auth-switch-copy">Нет аккаунта?</span> <button type="button" class="text-btn" id="auth-switch">Зарегистрироваться</button></p>
+        <a class="api-link" href="/docs" target="_blank" rel="noopener">Документация API <span class="icon-external" aria-hidden="true"></span></a>
+      </div>
+    </section>
+  </main>
+
+  <div class="workspace" id="workspace" hidden>
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>HelpDesk</div>
+      <nav class="navigation" aria-label="Разделы">
+        <button type="button" data-tab="tickets"><span class="icon icon-ticket" aria-hidden="true"></span>Мои заявки</button>
+        <button type="button" data-tab="notifications">
+          <span class="icon icon-bell" aria-hidden="true"></span>Уведомления<span class="unread" id="unread" hidden></span>
+        </button>
+        <button type="button" data-tab="admin" id="admin-tab" hidden><span class="icon icon-team" aria-hidden="true"></span>Очередь поддержки</button>
+      </nav>
+      <div class="sidebar-foot">
+        <a href="/docs" class="api-link" target="_blank" rel="noopener">Документация API <span class="icon-external" aria-hidden="true"></span></a>
+        <div class="profile">
+          <div class="avatar" id="avatar" aria-hidden="true"></div>
+          <div class="profile-text"><strong id="profile-name"></strong><small id="profile-role"></small></div>
+          <button type="button" class="quiet logout" id="logout" title="Выйти" aria-label="Выйти"><span class="icon icon-logout" aria-hidden="true"></span></button>
+        </div>
+      </div>
+    </aside>
+    <main class="content" id="content">
+      <header class="page-header">
+        <div><h1 id="page-title" tabindex="-1">Мои заявки</h1><p id="page-description" class="muted">Создавайте обращения и следите за их статусом.</p></div>
+        <button class="primary" id="create-button" type="button"><span class="plus" aria-hidden="true">+</span> Новая заявка</button>
+      </header>
+      <p class="notice" id="notice" role="status" hidden></p>
+      <p class="form-error" id="page-error" role="alert" hidden></p>
+      <section id="ticket-view" aria-label="Список заявок">
+        <div class="stats" id="stats">
+          <button type="button" data-filter="open" class="stat"><span><i class="status-dot open"></i>Открытые</span><strong id="count-open">—</strong></button>
+          <button type="button" data-filter="in_progress" class="stat"><span><i class="status-dot in_progress"></i>В работе</span><strong id="count-in_progress">—</strong></button>
+          <button type="button" data-filter="resolved" class="stat"><span><i class="status-dot resolved"></i>Решённые</span><strong id="count-resolved">—</strong></button>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Список заявок</h2>
+            <div class="list-controls">
+              <label class="search"><span class="icon icon-search" aria-hidden="true"></span><input id="ticket-search" type="search" maxlength="100" placeholder="Поиск заявок" aria-label="Поиск заявок"></label>
+              <select id="ticket-filter" aria-label="Фильтр по статусу">
+                <option value="">Все статусы</option><option value="open">Открытые</option><option value="in_progress">В работе</option><option value="resolved">Решённые</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-head ticket-grid" aria-hidden="true"><span>Заявка</span><span>Статус</span><span>Обновлена</span><span></span></div>
+          <div id="ticket-list" class="list" aria-live="polite"></div>
+          <div class="pagination" id="ticket-pages" aria-label="Страницы списка заявок" hidden>
+            <span id="ticket-range" class="muted"></span><button type="button" class="quiet" id="tickets-prev">Назад</button><button type="button" class="quiet" id="tickets-next">Дальше</button>
+          </div>
+        </div>
+      </section>
+      <section id="notification-view" class="panel" aria-label="Список уведомлений" hidden>
+        <div id="notification-list" class="list" aria-live="polite"></div>
+        <div class="pagination" id="notification-pages" aria-label="Страницы списка уведомлений" hidden>
+          <span id="notification-range" class="muted"></span><button type="button" class="quiet" id="notifications-prev">Назад</button><button type="button" class="quiet" id="notifications-next">Дальше</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="create-dialog" aria-labelledby="new-ticket-title">
+    <div class="dialog-heading"><h2 id="new-ticket-title">Новая заявка</h2><button class="quiet icon-button close" type="button" aria-label="Закрыть">×</button></div>
+    <form id="ticket-form">
+      <label>Тема<input name="title" minlength="4" maxlength="120" placeholder="Например, не получается войти" required autofocus></label>
+      <label>Описание<textarea name="description" rows="5" minlength="10" maxlength="4000" placeholder="Что произошло и как это повторить?" required></textarea></label>
+      <p id="create-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="quiet close" type="button">Отмена</button><button class="primary" type="submit">Отправить</button></div>
+    </form>
+  </dialog>
+  <dialog id="ticket-dialog" aria-labelledby="detail-title">
+    <div class="dialog-heading"><span class="ticket-id" id="detail-id"></span><button class="quiet icon-button close" type="button" aria-label="Закрыть">×</button></div>
+    <h2 id="detail-title"></h2>
+    <div class="detail-meta"><span id="detail-status"></span><time id="detail-date"></time></div>
+    <p id="detail-description" class="detail-description"></p>
+    <form id="status-form" hidden>
+      <label>Изменить статус<select name="status"><option value="open">Открыта</option><option value="in_progress">В работе</option><option value="resolved">Решена</option></select></label>
+      <p id="status-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="submit" class="primary">Сохранить</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
