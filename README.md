@@ -13,3 +13,8 @@ HelpDesk — учебный сервис заявок в поддержку дл
 FastAPI, SQLAlchemy, Alembic, PostgreSQL, Redis, Celery и Docker Compose.
 
 Восемь интеграционных тестов проверяют регистрацию, права доступа, заявки и доставку уведомлений. [GitHub Actions](https://github.com/TovterXD/kt6/actions/workflows/ci.yml)
+
+## Демо
+
+- [Сайт HelpDesk](https://kt6-helpdesk.onrender.com/)
+- [Документация API — Swagger](https://kt6-helpdesk.onrender.com/docs)
