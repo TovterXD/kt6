@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: kt6-helpdesk
+    runtime: docker
+    region: frankfurt
+    plan: free
+    dockerCommand: bash /app/deploy/render-start.sh
+    healthCheckPath: /health
+    envVars:
+      - key: PRODUCTION
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kt6-helpdesk-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: kt6-helpdesk-redis
+          property: connectionString
+  - type: keyvalue
+    name: kt6-helpdesk-redis
+    region: frankfurt
+    plan: free
+    ipAllowList: []
+
+databases:
+  - name: kt6-helpdesk-db
+    region: frankfurt
+    plan: free
+    postgresMajorVersion: "17"
+    ipAllowList: []
